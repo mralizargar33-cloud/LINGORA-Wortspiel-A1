@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4f46e5"><link rel="manifest" href="manifest.webmanifest">
+<title>LINGORA Wortspiel A1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#eef2ff,#fdf2f8);font-family:Tahoma,Arial,sans-serif;color:#20213a;min-height:100vh;display:grid;place-items:center;padding:18px}
+main{width:min(100%,520px);background:white;border-radius:26px;padding:24px;box-shadow:0 18px 55px #34306b20}
+header{text-align:center}h1{font-size:25px;margin:5px;color:#4338ca}small{color:#777}
+.stats{display:flex;justify-content:space-between;margin:22px 0 10px;font-weight:bold;color:#4f46e5}
+.track{height:8px;background:#eee;border-radius:20px;overflow:hidden}.bar{height:100%;width:0;background:#7c3aed;transition:.2s}
+.word{font-size:38px;text-align:center;margin:28px 0 8px;font-weight:bold;direction:ltr}
+.prompt{text-align:center;color:#666;margin-bottom:20px}
+.answers{display:grid;gap:10px}.answers button, #next{border:1px solid #ddd;background:#fafaff;border-radius:14px;padding:15px;font-size:17px;font-family:inherit;cursor:pointer}
+.answers button:active{transform:scale(.99)}button.correct{background:#dcfce7;border-color:#16a34a}button.wrong{background:#fee2e2;border-color:#dc2626}
+#feedback{text-align:center;min-height:30px;margin:14px 0;font-weight:bold}
+#next{width:100%;background:#4f46e5;color:white;border:0;font-weight:bold}
+#next:disabled{opacity:.35;cursor:not-allowed}.hide{display:none}.result{text-align:center;padding:20px}.result strong{font-size:42px;color:#4f46e5}
+</style></head>
+<body><main>
+<header><div style="font-size:34px">🌍</div><h1>LINGORA WORTSPIEL A1</h1><small>بازی واژگان آلمانی – سطح مقدماتی</small></header>
+<section id="game">
+<div class="stats"><span id="counter">سؤال ۱ از ۲۰</span><span>امتیاز: <b id="score">۰</b></span></div>
+<div class="track"><div class="bar" id="bar"></div></div>
+<div class="word" id="word"></div><div class="prompt">معنی این واژه چیست؟</div>
+<div class="answers" id="answers"></div><div id="feedback"></div>
+<button id="next" disabled>سؤال بعدی</button>
+</section>
+<section id="result" class="result hide"><h2>آفرین! بازی تمام شد 🎉</h2><p>امتیاز شما</p><strong id="final"></strong><p id="message"></p><button id="restart">شروع دوباره</button></section>
+</main>
+<script>
+const data=[
+["der Apfel","سیب",["نان","سیب","شیر","آب"]],["das Brot","نان",["نان","پنیر","آب","سیب"]],
+["die Milch","شیر",["قهوه","شیر","چای","آب"]],["das Wasser","آب",["آب","شیر","نان","قهوه"]],
+["der Tisch","میز",["صندلی","در","میز","پنجره"]],["der Stuhl","صندلی",["میز","تخت","صندلی","کتاب"]],
+["das Haus","خانه",["مدرسه","خانه","ماشین","باغ"]],["die Schule","مدرسه",["بیمارستان","خانه","مدرسه","ایستگاه"]],
+["das Buch","کتاب",["دفتر","کتاب","مداد","کیف"]],["der Hund","سگ",["گربه","اسب","سگ","پرنده"]],
+["die Katze","گربه",["گربه","سگ","ماهی","موش"]],["die Sonne","خورشید",["ماه","ستاره","خورشید","ابر"]],
+["der Mond","ماه",["خورشید","ماه","آسمان","زمین"]],["die Familie","خانواده",["دوست","خانواده","همسایه","معلم"]],
+["das Auto","ماشین",["قطار","دوچرخه","ماشین","اتوبوس"]],["der Zug","قطار",["هواپیما","قطار","ماشین","کشتی"]],
+["die Tür","در",["پنجره","دیوار","در","سقف"]],["das Fenster","پنجره",["در","پنجره","میز","صندلی"]],
+["die Blume","گل",["درخت","گل","چمن","برگ"]],["der Freund","دوست",["برادر","دوست","پدر","همکار"]]
+];
+let i=0,score=0,locked=false;
+const $=id=>document.getElementById(id);
+function fa(n){return n.toLocaleString("fa-IR")}
+function render(){
+ locked=false;let d=data[i];$("counter").textContent=`سؤال ${fa(i+1)} از ${fa(data.length)}`;$("score").textContent=fa(score);
+ $("bar").style.width=(i/data.length*100)+"%";$("word").textContent=d[0];$("feedback").textContent="";$("next").disabled=true;
+ $("answers").innerHTML="";
+ [...d[2]].sort(()=>Math.random()-.5).forEach(opt=>{let b=document.createElement("button");b.textContent=opt;b.onclick=()=>choose(b,opt,d[1]);$("answers").appendChild(b)});
+}
+function choose(btn,opt,correct){
+ if(locked)return;locked=true;
+ [...$("answers").children].forEach(b=>{b.disabled=true;if(b.textContent===correct)b.classList.add("correct")});
+ if(opt===correct){score++;$("feedback").textContent="درست است! آفرین 🌟";$("feedback").style.color="#15803d"}
+ else{$("feedback").textContent="این بار نه؛ پاسخ درست: "+correct;$("feedback").style.color="#b91c1c";btn.classList.add("wrong")}
+ $("score").textContent=fa(score);$("next").disabled=false;
+}
+$("next").onclick=()=>{i++;if(i<data.length)render();else finish()};
+function finish(){$("game").classList.add("hide");$("result").classList.remove("hide");$("final").textContent=fa(score)+" / "+fa(data.length);$("message").textContent=score>=16?"عالی بود!":"تمرین کن؛ دفعه بعد بهتر می‌شوی."; $("bar").style.width="100%"}
+function restart(){i=0;score=0;$("result").classList.add("hide");$("game").classList.remove("hide");render()}
+$("restart").onclick=restart;render();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script></body></html>
